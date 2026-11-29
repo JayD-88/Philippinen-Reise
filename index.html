@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e7c86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Philippinen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}nav{padding-bottom:env(safe-area-inset-bottom)}</style>
+<title>Philippinen Reiseplan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: schmale Handy-Spalte, oben Kopf mit Reiseanzeige, Tabs unten fixiert, Stationen als Zeitleiste */
+:root{
+  --bg:#f3f6f5; --card:#ffffff; --fg:#14262b; --muted:#5b7076; --line:#d8e2e0;
+  --land:#e3e8d6; --water:#e8f3f4; --sea:#0e7c86; --sea-d:#0a5b63; --sea-soft:#dcf0f0;
+  --sun:#e08a1e; --sun-soft:#fbecd2; --ok:#1f7a4d; --ok-soft:#d9f0e2; --bad:#b3372c; --bad-soft:#f8dedb;
+  --f-head:"Space Grotesk","Segoe UI",system-ui,sans-serif; --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --land:#2c4044; --water:#10222a; --bg:#0d1a1d; --card:#15272b; --fg:#e6f0ef; --muted:#93acb0; --line:#264045;
+  --sea:#4cc3cc; --sea-d:#7fd8de; --sea-soft:#17393e; --sun:#f0a94a; --sun-soft:#3b2d14; --ok:#5fd394; --ok-soft:#173826; --bad:#ff8d80; --bad-soft:#40201d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --land:#2c4044; --water:#10222a; --bg:#0d1a1d; --card:#15272b; --fg:#e6f0ef; --muted:#93acb0; --line:#264045;
+  --sea:#4cc3cc; --sea-d:#7fd8de; --sea-soft:#17393e; --sun:#f0a94a; --sun-soft:#3b2d14; --ok:#5fd394; --ok-soft:#173826; --bad:#ff8d80; --bad-soft:#40201d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);padding-block:0 84px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:520px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+header{padding:18px 0 10px}
+h1{font-size:24px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.count{display:flex;gap:10px;margin:14px 0 4px}
+.count>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.count b{display:block;font:700 22px var(--f-head);font-variant-numeric:tabular-nums}
+.count span{font-size:12px;color:var(--muted)}
+.sync{font-size:12px;color:var(--muted);margin:6px 0 0}
+.banner{margin:12px 0;padding:10px 12px;border-radius:12px;font-size:13px;display:flex;gap:8px;flex-direction:column}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.banner.warn{background:var(--sun-soft);color:var(--fg);border:1px solid var(--sun)}
+.banner.bad{background:var(--bad-soft);color:var(--fg);border:1px solid var(--bad)}
+.banner b{font-weight:600}
+section[hidden]{display:none}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.st-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.st h2{font-size:18px}
+.dates{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.step{display:flex;align-items:center;gap:2px;flex:none}
+.step button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sea-soft);color:var(--sea-d);font:600 20px var(--f-head);cursor:pointer}
+.step button:disabled{opacity:.35}
+.step output{min-width:46px;text-align:center;font:700 16px var(--f-head);font-variant-numeric:tabular-nums}
+.step output small{display:block;font:400 10px var(--f-body);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--sea-soft);color:var(--sea-d)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.open{background:var(--sun-soft);color:var(--fg)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.go{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.go b{color:var(--fg);font-weight:600}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--sea-d);font-weight:600;font-size:13px;padding:4px 0}
+details p{margin:6px 0;font-size:13.5px}
+.dl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:13.5px;margin:8px 0}
+.dl dt{color:var(--muted)} .dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+a{color:var(--sea-d)}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.bk h3{font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.todo{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.todo input{width:22px;height:22px;margin-top:1px;accent-color:var(--sea);flex:none}
+.todo label{min-width:0;flex:1}
+.todo .t{font-weight:600}
+.todo .d{font-size:13px;color:var(--muted)}
+.todo.done .t{text-decoration:line-through;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap}
+tr.sum td{font-weight:700;border-bottom:0}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;border-radius:10px;font:600 13px var(--f-body);cursor:pointer;min-height:40px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));gap:4px;z-index:5}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.kpis>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.kpis b{display:block;font:700 22px var(--f-head);font-variant-numeric:tabular-nums}
+.kpis span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.day{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.day:last-child{border-bottom:0}
+.day .dd{color:var(--muted);font-variant-numeric:tabular-nums}
+.day .kw{font-size:11px;color:var(--sea-d);font-weight:600;padding-top:8px}
+.day.go2 b{color:var(--sea-d)}
+.day.trav{background:var(--sea-soft);margin:0 -6px;padding:6px;border-radius:8px}
+nav button{flex:1;max-width:120px;min-height:48px;border:0;background:none;color:var(--muted);font:600 11px var(--f-body);padding:0 2px;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--sea-soft);color:var(--sea-d)}
+.map{width:100%;height:auto;display:block;background:var(--water);border:1px solid var(--line);border-radius:14px}
+.map .land{fill:var(--land);stroke:var(--line);stroke-width:1}
+.map .route{fill:none;stroke:var(--sea);stroke-width:2;stroke-dasharray:5 4;opacity:.7}
+.map .pin{cursor:pointer}
+.map .pin circle{fill:var(--sea);stroke:var(--card);stroke-width:2}
+.map .pin.sel circle{fill:var(--sun)}
+.map .pin text.n{fill:#fff;font:700 11px var(--f-head);text-anchor:middle;pointer-events:none}
+.map .lbl{fill:var(--fg);font:600 11px var(--f-body);paint-order:stroke;stroke:var(--water);stroke-width:3px;pointer-events:none}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pick button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 13px var(--f-body);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--sun-soft);border-color:var(--sun)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Philippinen 2026/27</h1>
+  <div class="sub">Route C · Jens und Nici · 15.12.2026 bis 4.1.2027</div>
+  <div class="count">
+    <div><b id="cDays">–</b><span id="cDaysL">bis zum Abflug</span></div>
+    <div><b id="cNights">20</b><span>Nächte verplant</span></div>
+    <div><b id="cTodo">–</b><span>To-dos offen</span></div>
+  </div>
+  <div class="sync" id="sync">Lokal gespeichert</div>
+</header>
+
+<section id="v-over">
+  <div class="kpis" id="kpis"></div>
+  <div class="bk"><h3>Kalender</h3><div id="cal"></div></div>
+  <div class="bk"><h3>Stationen</h3><div style="overflow-x:auto"><table id="stab"></table></div></div>
+  <p class="note">Die Übersicht folgt dem Plan. Ändert ihr dort die Nächte, ändert sich auch der Kalender.</p>
+</section>
+<section id="v-plan" hidden>
+  <div id="banners"></div>
+  <div id="stations"></div>
+  <p class="note">Mit + und − ändert ihr die Nächte einer Station. Alle späteren Stationen rutschen mit. Die Gesamtzahl von 20 Nächten gleicht ihr durch eine Gegenbewegung aus. <button class="btn" id="reset" style="margin-left:6px">Zurück zu Route C</button></p>
+</section>
+
+<section id="v-map" hidden>
+  <svg class="map" id="mapsvg" viewBox="0 0 350 350" role="img" aria-label="Schematische Karte der Philippinen mit den Stationen"></svg>
+  <div class="pick" id="pick"></div>
+  <div id="mapinfo"></div>
+  <p class="note">Schematische Karte, die Inselumrisse sind grob gezeichnet. Die Pins liegen an den echten Orten.</p>
+</section>
+<section id="v-book" hidden></section>
+<section id="v-todo" hidden></section>
+<section id="v-cost" hidden></section>
+</div>
+
+<nav role="tablist" aria-label="Bereiche">
+  <button role="tab" data-v="over" aria-selected="true">Übersicht</button>
+  <button role="tab" data-v="plan" aria-selected="false">Plan</button>
+  <button role="tab" data-v="map" aria-selected="false">Karte</button>
+  <button role="tab" data-v="book" aria-selected="false">Buchungen</button>
+  <button role="tab" data-v="todo" aria-selected="false">To-dos</button>
+  <button role="tab" data-v="cost" aria-selected="false">Kosten</button>
+</nav>
+
+<script>
+// ---------- Daten (Route C) ----------
+var START = Date.UTC(2026,11,15), END_FIXED = Date.UTC(2027,0,4), RATE = 70;
+var DEFAULT_NIGHTS = [1,3,3,4,3,5,1];
+var ST = [
+ {id:'m1', name:'Manila (Flughafen)', hotel:'Savoy Hotel Manila, NAIA T3', status:'gebucht',
+  transfer:'Ankunft 15.12. um 22:30. Das Hotel liegt am Flughafen.', hl:'Erholen, Pesos abheben, eTravel prüfen.',
+  fix:{from:[2026,11,15], to:[2026,11,16]}},
+ {id:'moa', name:'Moalboal', hotel:'Greyhouse, Private Road (gebucht bis 18.12.)', status:'teilweise',
+  transfer:'Flug 16.12. MNL→CEB 09:15–10:40, Cebu Pacific 5J 557 (Airline-Bestätigung steht aus). Danach Bus oder Taxi, ca. 3 Std.',
+  hl:'Sardinenschwarm, Schildkröten, Kawasan Falls.', book:{from:[2026,11,16], to:[2026,11,18]}},
+ {id:'cor', name:'Coron', hotel:'Hop Hostel oder Tamaytay Garden Resort (offen)', status:'offen',
+  transfer:'Bus nach Cebu (ca. 3 Std.), Flug CEB→USU, z. B. 12:10–13:30, ca. 217 €.', hl:'Kayangan Lake, Wracktauchen, Inselhopping.'},
+ {id:'eln', name:'El Nido', hotel:'Spin Designer Hostel oder Fandango (offen)', status:'offen',
+  transfer:'Fähre Coron→El Nido, 3,5–5 Std., ca. ₱2.750–3.250 pro Person.', hl:'Touren A und C, Nacpan Beach.'},
+ {id:'boh', name:'Bohol / Panglao', hotel:'Bohol Coco Farm oder Vanilla Sky Resort (offen)', status:'offen',
+  transfer:'Flug El Nido→Tagbilaran, Cebgo 13:35–15:20, ca. 360 €.', hl:'Chocolate Hills, Loboc, Balicasag.'},
+ {id:'bor', name:'Boracay', hotel:'Savoy Hotel Boracay, Newcoast Beach', status:'gebucht',
+  transfer:'Fähre Bohol→Cebu (ca. 25 €), Flug CEB→MPH, z. B. 12:10–13:15, ca. 267 €.', hl:'White Beach, Silvester.',
+  book:{from:[2026,11,29], to:[2027,0,3]}, fix:{from:[2026,11,29], to:[2027,0,3]}},
+ {id:'m2', name:'Manila (Rückreise)', hotel:'Grand Westside Manila Bay, Westside City, Parañaque', status:'gebucht',
+  transfer:'PAL PR 2042 MPH 13:40 → MNL 14:40, T2, gebucht (XJKWUJ). Zimmer inkl. Flughafen-Shuttle (Abfahrtszeiten beim Hotel erfragen). Rückflug Thai TG617 am 4.1. um 17:15, spätestens 14:15 am Flughafen, Check-out bis 12:00.', hl:'Pool, Frühstück 6–10 Uhr, Puffer vor dem Rückflug.',
+  fix:{from:[2027,0,3], to:[2027,0,4]}}
+];
+var BOOKINGS = [
+ {t:'Savoy Hotel Manila', tag:'bezahlt', rows:[['Zeitraum','15.–16.12.2026, Check-in ab 15:00'],['Buchung','Agoda 724576415'],['Preis','₱3.454,39 (ca. 49 €), nicht erstattbar'],['Kontakt','+63 917 834 8368 · frontdesk@savoymanila.com']]},
+ {t:'Flug Manila → Cebu', tag:'angefragt', rows:[['Flug','16.12. 09:15–10:40, Cebu Pacific 5J 557'],['Buchung','CHECK24 DLLCMD, 154,77 € für zwei'],['Gepäck','2 × 20 kg Aufgabe, 2 × 7 kg Hand'],['Stand','Bestätigung der Airline fehlt noch']]},
+ {t:'Greyhouse Moalboal', tag:'bezahlt', rows:[['Zeitraum','16.–18.12.2026, Check-in ab 13:00'],['Buchung','Agoda 727057099'],['Adresse','Private Road, Moalboal 6032'],['Preis','₱4.572,29 (ca. 65 €), nicht erstattbar'],['Kontakt','+63 917 794 2968 · khulet1979@gmail.com'],['Lücke','Nacht 18.–19.12. ist nicht gebucht']]},
+ {t:'Savoy Hotel Boracay', tag:'gebucht', rows:[['Zeitraum','29.12.2026–3.1.2027, Check-in ab 15:00, Check-out vor 12:00'],['Buchung','Agoda 723943459'],['Preis','ca. 373 €'],['Stornierung','Nach 15.12. 00:00 Boracay-Zeit nicht mehr kostenlos'],['Kontakt','+63 36 286 2800']]},
+ {t:'Grand Westside Manila Bay', tag:'bezahlt', rows:[['Zeitraum','3.–4.1.2027, Check-in ab 15:00, Check-out vor 12:00'],['Buchung','Agoda 729469611 (auf Nicole Erhardt)'],['Zimmer','Standard Queen inkl. Frühstück und Flughafen-Shuttle, 2 Erwachsene'],['Preis','₱5.145 (ca. 74 €), bezahlt, nicht erstattbar und nicht änderbar'],['Kaution','₱2.000 pro Nacht vor Ort, wird erstattet'],['Adresse','Westside City, Tambo, Parañaque, Metro Manila'],['Kontakt','+63 2 8230 8808 · stay@grandwestsidemanila.com']]},
+ {t:'Flug Boracay → Manila', tag:'gebucht', rows:[['Flug','3.1.2027 13:40–14:40, PAL PR 2042, Terminal 2'],['Buchung','XJKWUJ, Sitze 50A Nicole, 50B Jens'],['Preis','₱20.672 (ca. 295 €)']]},
+ {t:'Hin- und Rückflug', tag:'gebucht', rows:[['Hinflug','14.12.2026 ab Frankfurt, Buchung PKJN8J'],['Rückflug','4.1.2027 Thai TG617/TG920 ab 17:15, Ankunft FRA 5.1. um 05:55, Buchung 55QQ8Z'],['Preis','2.164,50 € für zwei'],['Parken','Frankfurt 148,60 €, Zahlung vor Ort']]}
+];
+var TODOS = [
+ ['t1','Nacht 18.–19.12. in Moalboal buchen','Greyhouse läuft nur bis 18.12. Alternativ den Flug nach Coron einen Tag vorziehen.'],
+ ['t2','Flug 16.12. Manila → Cebu bestätigen','Warten auf die Airline-Bestätigung zu CHECK24 DLLCMD.'],
+ ['t3','Flug Cebu → Coron buchen','Z. B. 19.12. um 12:10, ca. 217 €. Bei Änderung der Nächte das Datum anpassen.'],
+ ['t4','Fähre Coron → El Nido buchen','3,5–5 Std. Vorher Zeiten prüfen.'],
+ ['t5','Flug El Nido → Bohol buchen','Cebgo 13:35–15:20, ca. 360 €.'],
+ ['t6','Fähre Bohol → Cebu und Flug nach Boracay','Rechtzeitig, denn Boracay ist fest ab 29.12.'],
+ ['t7','Hotels Coron, El Nido, Bohol buchen','Spin Hostel, Fandango, Coco Farm, Vanilla Sky vergleichen.'],
+ ['t8','Shuttle Grand Westside am 3.1. abstimmen','Hotel in Parañaque ist gebucht. Shuttle-Zeiten ab Terminal 2 und am 4.1. zum Flughafen per Mail erfragen.'],
+ ['t9','eTravel-Registrierung ausfüllen','etravel.gov.ph, innerhalb von 72 Stunden vor Ankunft.'],
+ ['t10','Pesos in bar besorgen','Für Fähren, Touren, Inselhopping.'],
+ ['t11','Tauchen und Touren vorab anfragen','Coron-Wracks, El Nido Tour A/C, Sardinenschwarm.']
+];
+var COSTS = [['Hin- und Rückflug Frankfurt',2164.50],['Parken Frankfurt',148.60],['Hotel Manila 15.12.',3454.39/RATE],['Flug MNL→CEB 16.12.',154.77],['Greyhouse Moalboal',4572.29/RATE],['Savoy Boracay',373.28],['Flug MPH→MNL 3.1.',20672/RATE],['Grand Westside Manila 3.1.',5145/RATE]];
+var OPEN = [['Flug Cebu → Coron',217],['Fähre Coron → El Nido (2 Pers.)',2*3000/RATE],['Flug El Nido → Bohol',360],['Fähre Bohol → Cebu',25],['Flug Cebu → Boracay',267]];
+
+// ---------- Zustand ----------
+var state = {nights:DEFAULT_NIGHTS.slice(), done:{}};
+var dbDoc = null, writing = false;
+function lsGet(){try{return JSON.parse(localStorage.getItem('ph-state'))}catch(e){return null}}
+function lsSet(){try{localStorage.setItem('ph-state',JSON.stringify(state))}catch(e){}}
+var saved = lsGet(); if(saved&&saved.nights&&saved.nights.length===7){state=saved; state.done=state.done||{}}
+
+function fmt(ms){var d=new Date(ms);return ['So','Mo','Di','Mi','Do','Fr','Sa'][d.getUTCDay()]+' '+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.'}
+function eq(ms,a){return ms===Date.UTC(a[0],a[1],a[2])}
+function money(n){return n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function layout(){
+  var t=START, out=[];
+  for(var i=0;i<ST.length;i++){var n=state.nights[i]; out.push({a:t,d:t+n*864e5,n:n}); t+=n*864e5}
+  return out;
+}
+
+// ---------- Plan ----------
+function renderPlan(){
+  var L=layout(), total=state.nights.reduce(function(a,b){return a+b},0), html='', msgs=[];
+  var endMs = START+total*864e5;
+  if(endMs!==END_FIXED){
+    var diff=Math.round((endMs-END_FIXED)/864e5);
+    msgs.push(['bad','<b>Gesamtdauer stimmt nicht.</b> Ihr plant '+total+' statt 20 Nächte, das Ende liegt am '+fmt(endMs)+(diff>0?' ('+diff+' Tag(e) nach dem Rückflug am 4.1.)':' ('+(-diff)+' Tag(e) vor dem Rückflug am 4.1.)')+'. Nehmt einer anderen Station '+Math.abs(diff)+' Nacht/Nächte '+(diff>0?'weg':'dazu')+'.']);
+  }
+  ST.forEach(function(s,i){
+    var l=L[i], chips='', warn='';
+    if(s.status==='gebucht') chips+='<span class="chip ok">gebucht</span>';
+    else if(s.status==='teilweise') chips+='<span class="chip open">teilweise gebucht</span>';
+    else chips+='<span class="chip open">Unterkunft offen</span>';
+    if(s.fix && (!eq(l.a,s.fix.from)||!eq(l.d,s.fix.to))){
+      chips+='<span class="chip bad">Datum weicht von der Buchung ab</span>';
+      msgs.push(['bad','<b>'+esc(s.name)+':</b> gebucht ist '+fmt(Date.UTC.apply(null,s.fix.from))+' bis '+fmt(Date.UTC.apply(null,s.fix.to))+', der Plan sagt '+fmt(l.a)+' bis '+fmt(l.d)+'. Das Hotel muss umgebucht werden (Stornierung prüfen).']);
+    }
+    if(s.book && !s.fix){
+      var bf=Date.UTC.apply(null,s.book.from), bt=Date.UTC.apply(null,s.book.to);
+      if(l.a>bf||l.d<bt){chips+='<span class="chip bad">Buchung ragt über den Plan</span>';msgs.push(['bad','<b>'+esc(s.name)+':</b> gebucht ist bis '+fmt(bt)+', der Plan endet am '+fmt(l.d)+'.'])}
+      else if(l.a<bf||l.d>bt){var gap=Math.round((l.d-bt)/864e5); if(l.d>bt){chips+='<span class="chip open">'+gap+' Nacht(e) ohne Unterkunft</span>';msgs.push(['warn','<b>'+esc(s.name)+':</b> '+gap+' Nacht(e) nach dem '+fmt(bt)+' sind noch nicht gebucht.'])}}
+    }
+    html+='<div class="st"><div class="st-top"><div style="min-width:0"><h2>'+esc(s.name)+'</h2><div class="dates">'+fmt(l.a)+' → '+fmt(l.d)+'</div></div>'+
+      '<div class="step"><button data-i="'+i+'" data-d="-1" aria-label="Eine Nacht weniger in '+esc(s.name)+'"'+(l.n<=1?' disabled':'')+'>−</button><output>'+l.n+'<small>'+(l.n===1?'Nacht':'Nächte')+'</small></output><button data-i="'+i+'" data-d="1" aria-label="Eine Nacht mehr in '+esc(s.name)+'"'+(l.n>=10?' disabled':'')+'>+</button></div></div>'+
+      '<div class="chips">'+chips+'</div>'+
+      '<details><summary>Details</summary><dl class="dl"><dt>Unterkunft</dt><dd>'+esc(s.hotel)+'</dd><dt>Anreise</dt><dd>'+esc(s.transfer)+'</dd><dt>Highlights</dt><dd>'+esc(s.hl)+'</dd></dl></details></div>';
+  });
+  if(!msgs.length) msgs.push(['ok','<b>Alles passt.</b> 20 Nächte, Boracay fest vom 29.12. bis 3.1., Rückflug am 4.1.']);
+  var seen={}, bh=''; msgs.forEach(function(m){if(!seen[m[1]]){seen[m[1]]=1;bh+='<div class="banner '+m[0]+'">'+m[1]+'</div>'}});
+  el('banners').innerHTML=bh; el('stations').innerHTML=html; el('cNights').textContent=total;
+}
+el('stations').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-i]'); if(!b||b.disabled) return;
+  var i=+b.dataset.i, d=+b.dataset.d; state.nights[i]=Math.max(1,Math.min(10,state.nights[i]+d)); persist(); render();
+});
+el('reset').addEventListener('click',function(){state.nights=DEFAULT_NIGHTS.slice();persist();render()});
+
+// ---------- Buchungen ----------
+function renderBook(){
+  el('v-book').innerHTML=BOOKINGS.map(function(b){
+    return '<div class="bk"><h3><span>'+esc(b.t)+'</span><span class="chip '+(b.tag==='angefragt'?'open':'ok')+'">'+esc(b.tag)+'</span></h3><dl class="dl">'+
+      b.rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl></div>';
+  }).join('')+'<p class="note">Stand: 22.11.2026, aus euren E-Mails übernommen.</p>';
+}
+
+// ---------- To-dos ----------
+function renderTodo(){
+  var open=0;
+  el('v-todo').innerHTML=TODOS.map(function(t){
+    var dn=!!state.done[t[0]]; if(!dn) open++;
+    return '<div class="todo'+(dn?' done':'')+'"><input type="checkbox" id="c-'+t[0]+'" data-id="'+t[0]+'"'+(dn?' checked':'')+'><label for="c-'+t[0]+'"><div class="t">'+esc(t[1])+'</div><div class="d">'+esc(t[2])+'</div></label></div>';
+  }).join('');
+  el('cTodo').textContent=open;
+}
+el('v-todo').addEventListener('change',function(e){
+  var id=e.target.dataset.id; if(!id) return; if(e.target.checked) state.done[id]=1; else delete state.done[id]; persist(); render();
+});
+
+// ---------- Kosten ----------
+function renderCost(){
+  var s1=COSTS.reduce(function(a,c){return a+c[1]},0), s2=OPEN.reduce(function(a,c){return a+c[1]},0);
+  function rows(a){return a.map(function(c){return '<tr><td>'+esc(c[0])+'</td><td>'+money(c[1])+'</td></tr>'}).join('')}
+  el('v-cost').innerHTML='<div class="bk"><h3>Bereits gebucht</h3><table>'+rows(COSTS)+'<tr class="sum"><td>Summe</td><td>'+money(s1)+'</td></tr></table></div>'+
+   '<div class="bk"><h3>Noch zu buchen (Schätzung)</h3><table>'+rows(OPEN)+'<tr class="sum"><td>Summe</td><td>'+money(s2)+'</td></tr></table><p class="note">Ohne Hotels in Coron, El Nido und Bohol.</p></div>'+
+   '<p class="note">Umrechnung '+RATE+' ₱ pro Euro. Die Schätzungen stammen aus der Excel-Datei.</p>';
+}
+
+// ---------- Tabs ----------
+document.querySelector('nav').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-v]'); if(!b) return;
+  document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+  ['over','plan','map','book','todo','cost'].forEach(function(v){el('v-'+v).hidden=(v!==b.dataset.v)});
+  try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){}
+  window.scrollTo(0,0);
+});
+function showFromHash(){var h=location.hash.slice(1); var b=document.querySelector('nav button[data-v="'+h+'"]'); if(b) b.click()}
+
+// ---------- Countdown ----------
+(function(){
+  var now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  var dep=Date.UTC(2026,11,14), n=Math.round((dep-today)/864e5);
+  if(n>0){el('cDays').textContent=n;el('cDaysL').textContent='Tage bis zum Abflug'}
+  else if(today<=END_FIXED){var d=Math.round((today-START)/864e5)+1;el('cDays').textContent=Math.max(d,1);el('cDaysL').textContent='Tag der Reise'}
+  else{el('cDays').textContent='✓';el('cDaysL').textContent='Reise vorbei'}
+})();
+
+// ---------- Teilen (db) ----------
+function persist(){
+  lsSet();
+  if(dbDoc && !writing){writing=true; dbDoc.set({nights:state.nights,done:state.done}).then(function(){el('sync').textContent='Mit Nici geteilt, gespeichert'}).catch(function(){el('sync').textContent='Nur auf diesem Gerät gespeichert'}).then(function(){writing=false})}
+}
+// ---------- Karte ----------
+var COORD = [[121.00,14.51],[123.40,9.95],[120.20,12.00],[119.40,11.18],[123.80,9.57],[121.92,11.97],[121.00,14.51]];
+var ISLANDS = [
+ [[120.0,15.5],[120.3,14.7],[120.6,14.1],[120.9,13.7],[121.6,13.6],[122.3,13.5],[123.0,13.9],[124.2,12.6],[123.4,12.8],[122.7,13.2],[122.0,13.2],[121.7,13.9],[121.9,15.0],[121.8,15.5]],
+ [[120.3,13.5],[121.5,13.4],[121.5,12.4],[121.0,12.2],[120.7,13.0]],
+ [[119.2,11.4],[119.7,11.1],[119.4,10.4],[118.9,9.8],[118.5,9.3],[118.5,9.0],[118.8,9.1],[119.3,9.7],[119.7,10.3],[119.8,10.9]],
+ [[119.9,12.2],[120.3,12.2],[120.3,11.9],[119.9,11.8]],
+ [[121.9,11.9],[122.5,11.6],[123.1,11.5],[123.1,11.0],[122.6,10.5],[122.0,10.6],[122.0,11.3]],
+ [[122.4,10.8],[123.3,10.6],[123.5,9.5],[123.0,9.1],[122.5,9.8]],
+ [[123.6,11.2],[124.0,10.8],[123.9,10.2],[123.4,9.5],[123.3,9.8],[123.7,10.5]],
+ [[123.8,10.1],[124.5,10.1],[124.6,9.7],[124.0,9.6],[123.8,9.7]],
+ [[124.3,11.5],[125.0,11.2],[125.1,10.2],[124.7,10.2],[124.5,10.9]],
+ [[124.3,12.5],[125.5,12.5],[125.5,11.5],[125.0,11.4],[124.6,11.9]],
+ [[123.3,8.5],[125.5,8.5],[125.5,9.8],[125.0,9.8],[124.4,8.8],[123.7,8.7]]
+];
+var sel = 0;
+function px(c){return ((c[0]-118.5)*50).toFixed(1)+','+((15.5-c[1])*50).toFixed(1)}
+function drawMap(){
+  var s='';
+  ISLANDS.forEach(function(p){s+='<polygon class="land" points="'+p.map(px).join(' ')+'"/>'});
+  s+='<polyline class="route" points="'+COORD.map(px).join(' ')+'"/>';
+  var L=layout();
+  ST.forEach(function(st,i){
+    var c=COORD[i].slice(); if(i===6){c[0]+=0.22;c[1]-=0.22} if(i===0){c[0]-=0.05}
+    var xy=px(c).split(',');
+    var right=(i===0||i===6||i===1||i===4||i===5)?(i===5?-1:1):-1;
+    var lx=+xy[0]+(right>0?14:-14), anchor=right>0?'start':'end';
+    s+='<g class="pin'+(i===sel?' sel':'')+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+esc(st.name)+'"><circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="'+(i===sel?13:11)+'"/><text class="n" x="'+xy[0]+'" y="'+(+xy[1]+4)+'">'+(i+1)+'</text></g>';
+    s+='<text class="lbl" x="'+lx+'" y="'+(+xy[1]+4)+'" text-anchor="'+anchor+'">'+esc(st.name.replace(' (Flughafen)','').replace(' (Rückreise)','').replace(' / Panglao',''))+'</text>';
+  });
+  el('mapsvg').innerHTML=s;
+  el('pick').innerHTML=ST.map(function(st,i){return '<button data-i="'+i+'" aria-pressed="'+(i===sel)+'">'+(i+1)+' '+esc(st.name.replace(' (Flughafen)','').replace(' (Rückreise)',' 2').replace(' / Panglao',''))+'</button>'}).join('');
+  var st=ST[sel], l=L[sel];
+  el('mapinfo').innerHTML='<div class="st"><div class="st-top"><div style="min-width:0"><h2>'+esc(st.name)+'</h2><div class="dates">'+fmt(l.a)+' → '+fmt(l.d)+' · '+l.n+' '+(l.n===1?'Nacht':'Nächte')+'</div></div></div><dl class="dl"><dt>Unterkunft</dt><dd>'+esc(st.hotel)+'</dd><dt>Anreise</dt><dd>'+esc(st.transfer)+'</dd><dt>Highlights</dt><dd>'+esc(st.hl)+'</dd></dl><button class="btn" id="toplan">Im Plan öffnen und Nächte ändern</button></div>';
+}
+function pickStation(e){var t=e.target.closest('[data-i]'); if(!t) return; if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ') return; sel=+t.dataset.i; drawMap()}
+el('mapsvg').addEventListener('click',pickStation); el('mapsvg').addEventListener('keydown',pickStation);
+el('pick').addEventListener('click',pickStation);
+el('mapinfo').addEventListener('click',function(e){if(e.target.id==='toplan'){document.querySelector('nav button[data-v="plan"]').click();var cards=document.querySelectorAll('#stations .st');if(cards[sel])cards[sel].scrollIntoView({block:'start'})}});
+function kw(ms){var d=new Date(ms),t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=Date.UTC(t.getUTCFullYear(),0,1);return Math.ceil(((t-y)/864e5+1)/7)}
+function renderOver(){
+  var L=layout(), total=state.nights.reduce(function(a,b){return a+b},0), done=TODOS.filter(function(t){return state.done[t[0]]}).length;
+  var cost=COSTS.reduce(function(a,c){return a+c[1]},0);
+  var now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()), n=Math.round((Date.UTC(2026,11,14)-today)/864e5);
+  el('kpis').innerHTML=[['Nächte',total],['Stationen',ST.length],['Gebucht (Kosten)',money(cost).replace(',00','')],['To-dos erledigt',done+' / '+TODOS.length],['Tage bis Abflug',n>0?n:'–']].map(function(k){return '<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('');
+  var h='', last=Math.max(L[L.length-1].d,END_FIXED)+864e5, prevKw=0;
+  for(var d=Date.UTC(2026,11,14); d<=last; d+=864e5){
+    var txt='', trav=false, idx=-1;
+    if(d===Date.UTC(2026,11,14)){txt='Abflug FRA 19:40'}
+    else if(d===END_FIXED){txt='Rückflug MNL 17:15';trav=true}
+    else if(d===END_FIXED+864e5){txt='Ankunft FRA 05:55';trav=true}
+    else{
+      for(var i=0;i<L.length;i++){if(d>=L[i].a&&d<L[i].d){idx=i;break}}
+      if(idx<0) txt = d===L[L.length-1].d ? 'Abreise (Plan endet hier)' : '–';
+      else if(d===L[idx].a){txt = idx===0 ? 'Ankunft MNL 22:30' : 'Anreise → <b>'+esc(ST[idx].name.replace(' (Flughafen)','').replace(' (Rückreise)',''))+'</b>'; trav=true}
+      else txt=esc(ST[idx].name.replace(' (Flughafen)','').replace(' (Rückreise)',''));
+      if(idx===5 && d===Date.UTC(2026,11,31)) txt+=' · Silvester';
+      if(d===Date.UTC(2026,11,24)) txt+=' · Heiligabend';
+    }
+    var w=kw(d), lab=(w!==prevKw?'KW '+w:''); prevKw=w;
+    h+='<div class="day'+(trav?' trav':'')+'"><div class="dd">'+fmt(d)+'<div class="kw">'+lab+'</div></div><div style="min-width:0;padding-top:1px">'+txt+'</div></div>';
+  }
+  el('cal').innerHTML=h;
+  var rows='<tr><td><b>Anreise</b></td><td><b>Ort</b></td><td><b>Nächte</b></td></tr>';
+  ST.forEach(function(s,i){rows+='<tr><td>'+fmt(L[i].a)+'</td><td style="text-align:left">'+esc(s.name.replace(' (Flughafen)','').replace(' (Rückreise)',''))+'</td><td>'+L[i].n+'</td></tr>'});
+  rows+='<tr class="sum"><td></td><td style="text-align:left">Gesamt</td><td>'+total+'</td></tr>';
+  el('stab').innerHTML=rows;
+}
+function render(){renderPlan();renderTodo();drawMap();renderOver()}
+renderBook();renderCost();render();showFromHash();
+(function(){
+  if(!window.claude||!claude.use) return;
+  claude.use('db').then(function(db){
+    if(!db) return;
+    dbDoc=db.doc('plan/state'); var timer=setTimeout(function(){},10000);
+    dbDoc.onSnapshot(function(snap){
+      clearTimeout(timer);
+      el('sync').textContent='Mit Nici geteilt';
+      if(snap.exists){var d=snap.data(); if(d&&d.nights&&d.nights.length===7){state.nights=d.nights.slice(); state.done=d.done||{}; lsSet(); render()}}
+    },function(){el('sync').textContent='Nur auf diesem Gerät gespeichert'});
+  }).catch(function(){});
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
